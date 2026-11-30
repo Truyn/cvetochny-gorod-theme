@@ -126,16 +126,112 @@ function cg_vk_api_request($method, $params = []) {
     return $decoded['response'];
 }
 
-function cg_vk_send_message($message) {
+/**
+ * Upload a product image to VK messages and return its attachment identifier.
+ * A failed upload is non-fatal: the order notification can still be sent as text.
+ */
+function cg_vk_upload_message_photo($image_url) {
+    $image_url = esc_url_raw((string) $image_url);
+    if ($image_url === '' || !wp_http_validate_url($image_url)) {
+        return new WP_Error('cg_vk_invalid_image_url', 'Некорректная ссылка на фото товара.');
+    }
+
+    $image = wp_safe_remote_get($image_url, [
+        'timeout' => 20,
+        'redirection' => 3,
+        'limit_response_size' => 8 * MB_IN_BYTES,
+    ]);
+    if (is_wp_error($image)) return $image;
+
+    $image_code = (int) wp_remote_retrieve_response_code($image);
+    $image_bytes = wp_remote_retrieve_body($image);
+    $mime = strtolower((string) wp_remote_retrieve_header($image, 'content-type'));
+    $mime = trim(strtok($mime, ';'));
+    $allowed = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+    if ($image_code < 200 || $image_code >= 300 || $image_bytes === '' || !isset($allowed[$mime])) {
+        return new WP_Error('cg_vk_invalid_image', 'Не удалось получить фото товара в поддерживаемом формате.');
+    }
+
+    $upload_server = cg_vk_api_request('photos.getMessagesUploadServer', [
+        'peer_id' => cg_vk_peer_id(),
+    ]);
+    if (is_wp_error($upload_server) || empty($upload_server['upload_url'])) {
+        return is_wp_error($upload_server) ? $upload_server : new WP_Error('cg_vk_upload_server', 'ВКонтакте не выдал адрес загрузки фото.');
+    }
+
+    $boundary = '----CGVK' . wp_generate_password(24, false, false);
+    $filename = 'product.' . $allowed[$mime];
+    $body = '--' . $boundary . "\r\n"
+        . 'Content-Disposition: form-data; name="photo"; filename="' . $filename . '"' . "\r\n"
+        . 'Content-Type: ' . $mime . "\r\n\r\n"
+        . $image_bytes . "\r\n"
+        . '--' . $boundary . "--\r\n";
+
+    $uploaded = wp_remote_post(esc_url_raw($upload_server['upload_url']), [
+        'timeout' => 30,
+        'redirection' => 0,
+        'sslverify' => true,
+        'headers' => ['Content-Type' => 'multipart/form-data; boundary=' . $boundary],
+        'body' => $body,
+    ]);
+    if (is_wp_error($uploaded)) return $uploaded;
+
+    $upload_data = json_decode(wp_remote_retrieve_body($uploaded), true);
+    if (!is_array($upload_data) || empty($upload_data['photo']) || empty($upload_data['server']) || empty($upload_data['hash'])) {
+        return new WP_Error('cg_vk_photo_upload_failed', 'ВКонтакте не принял файл изображения.');
+    }
+
+    $saved = cg_vk_api_request('photos.saveMessagesPhoto', [
+        'photo' => $upload_data['photo'],
+        'server' => $upload_data['server'],
+        'hash' => $upload_data['hash'],
+    ]);
+    if (is_wp_error($saved) || empty($saved[0]['owner_id']) || empty($saved[0]['id'])) {
+        return is_wp_error($saved) ? $saved : new WP_Error('cg_vk_photo_save_failed', 'ВКонтакте не сохранил фото товара.');
+    }
+
+    return 'photo' . (int) $saved[0]['owner_id'] . '_' . (int) $saved[0]['id'];
+}
+
+/** Collect up to five distinct product photos for one order message. */
+function cg_vk_order_photo_attachments($order) {
+    if (!$order instanceof WC_Order) return [];
+
+    $attachments = [];
+    $seen = [];
+    foreach ($order->get_items('line_item') as $item) {
+        if (!$item instanceof WC_Order_Item_Product || count($attachments) >= 5) continue;
+        $product = $item->get_product();
+        if (!$product) continue;
+
+        $image_id = (int) $product->get_image_id();
+        if (!$image_id || isset($seen[$image_id])) continue;
+        $seen[$image_id] = true;
+
+        $image_url = wp_get_attachment_image_url($image_id, 'large');
+        if (!$image_url) continue;
+
+        $attachment = cg_vk_upload_message_photo($image_url);
+        if (!is_wp_error($attachment)) $attachments[] = $attachment;
+    }
+
+    return $attachments;
+}
+
+function cg_vk_send_message($message, $attachments = []) {
     $message = cg_vk_limit_message($message);
     if ($message === '') return new WP_Error('cg_vk_empty_message', 'Сообщение ВКонтакте получилось пустым.');
 
-    return cg_vk_api_request('messages.send', [
+    $params = [
         'peer_id' => cg_vk_peer_id(),
         'random_id' => wp_rand(1, 2147483647),
         'message' => $message,
         'disable_mentions' => 1,
-    ]);
+    ];
+    $attachments = array_values(array_filter(array_unique(array_map('sanitize_text_field', (array) $attachments))));
+    if ($attachments) $params['attachment'] = implode(',', array_slice($attachments, 0, 10));
+
+    return cg_vk_api_request('messages.send', $params);
 }
 
 function cg_vk_order_admin_url($order) {
@@ -169,6 +265,11 @@ function cg_vk_build_order_message($order) {
         $quantity = max(1, (int) $item->get_quantity());
         $line_total = (float) $item->get_total() + (float) $item->get_total_tax();
         $lines[] = sprintf('• %s × %d — %s', $item->get_name(), $quantity, cg_vk_plain_price($line_total, $currency));
+        $product = $item->get_product();
+        if ($product) {
+            $product_url = get_permalink($product->get_id());
+            if ($product_url) $lines[] = '  Товар на сайте: ' . esc_url_raw($product_url);
+        }
     }
 
     $recipient_name = trim($order->get_billing_first_name() . ' ' . $order->get_billing_last_name());
@@ -263,7 +364,8 @@ function cg_vk_deliver_order_notification($order, $force = false) {
     $order->update_meta_data(CG_VK_ORDER_ATTEMPTS_META, $attempt);
     $order->save();
 
-    $result = cg_vk_send_message(cg_vk_build_order_message($order));
+    $photo_attachments = cg_vk_order_photo_attachments($order);
+    $result = cg_vk_send_message(cg_vk_build_order_message($order), $photo_attachments);
 
     if (is_wp_error($result)) {
         $error = sanitize_text_field($result->get_error_message());
