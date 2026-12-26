@@ -17,7 +17,7 @@ wp_enqueue_style(
 
 $catalog_url = function_exists('cg_catalog_url') ? cg_catalog_url() : home_url('/shop/');
 $checkout_url = class_exists('WooCommerce') ? wc_get_checkout_url() : $catalog_url;
-$contacts_url = get_theme_mod('cg_contacts_url', home_url('/contacts/')) ?: home_url('/contacts/');
+$contacts_url = get_theme_mod('cg_contacts_url', cg_contacts_page_url()) ?: cg_contacts_page_url();
 $phone_label = get_theme_mod('cg_phone', '+7 (930) 411-98-55');
 $phone_raw = preg_replace('/[^0-9+]/', '', $phone_label);
 if (!$phone_raw) $phone_raw = '+79304119855';
@@ -54,7 +54,7 @@ $faq_items = [
     ],
     [
         'question' => 'Можно ли доставить букет ночью?',
-        'answer' => 'Да, ночная доставка возможна по предварительному согласованию. Оформите заказ с 7:00 до 21:00, чтобы мы подтвердили время и стоимость.',
+        'answer' => 'Да, ночная доставка возможна по предварительному согласованию. Оформите заказ с 7:00 до 20:00, чтобы мы подтвердили время и стоимость.',
     ],
     [
         'question' => 'Когда курьер звонит получателю?',
@@ -116,13 +116,13 @@ get_header();
             <div class="cg-delivery-hero__copy">
                 <span class="cg-delivery-eyebrow">Доставка и оплата</span>
                 <h1 id="cg-delivery-title">Доставим цветы бережно и точно ко времени</h1>
-                <p class="cg-delivery-hero__lead">Принимаем заказы ежедневно с 7:00 до 21:00, доставляем по Нововоронежу и Воронежской области. Стоимость выбранного направления сразу появится в корзине и оформлении заказа.</p>
+                <p class="cg-delivery-hero__lead">Принимаем заказы ежедневно с 7:00 до 20:00, доставляем по Нововоронежу и Воронежской области. Стоимость выбранного направления сразу появится в корзине и оформлении заказа.</p>
                 <div class="cg-delivery-hero__actions">
                     <a class="cg-delivery-button" href="<?php echo esc_url($catalog_url); ?>">Выбрать букет</a>
                     <a class="cg-delivery-button cg-delivery-button--light" href="tel:<?php echo esc_attr($phone_raw); ?>">Уточнить доставку</a>
                 </div>
                 <div class="cg-delivery-hero__meta">
-                    <span><b>7:00–21:00</b> приём заказов</span>
+                    <span><b>7:00–20:00</b> приём заказов</span>
                     <span><b>В день заказа</b> при наличии интервала</span>
                 </div>
             </div>
@@ -267,7 +267,7 @@ get_header();
             <header class="cg-delivery-section__head">
                 <span class="cg-delivery-eyebrow">Частые вопросы</span>
                 <h2 id="cg-delivery-faq-title">Всё важное до оформления</h2>
-                <p>Не нашли ответ — позвоните флористу. Мы работаем ежедневно с 7:00 до 21:00.</p>
+                <p>Не нашли ответ — позвоните флористу. Мы работаем ежедневно с 7:00 до 20:00.</p>
                 <a class="cg-delivery-button cg-delivery-button--light" href="tel:<?php echo esc_attr($phone_raw); ?>"><?php echo esc_html($phone_label); ?></a>
             </header>
 

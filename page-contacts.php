@@ -37,7 +37,7 @@ $schema = [
     '@context' => 'https://schema.org',
     '@type' => 'Florist',
     'name' => 'Цветочный город',
-    'url' => home_url('/contacts/'),
+    'url' => cg_contacts_page_url(),
     'email' => $email,
     'telephone' => [$primary_phone_raw, $backup_phone_raw],
     'address' => [
@@ -53,7 +53,7 @@ $schema = [
             'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday',
         ],
         'opens' => '07:00',
-        'closes' => '21:00',
+        'closes' => '20:00',
     ]],
     'contactPoint' => [[
         '@type' => 'ContactPoint',
@@ -79,7 +79,7 @@ get_header();
                     <a class="cg-contacts-button" href="tel:<?php echo esc_attr($primary_phone_raw); ?>">Позвонить в магазин</a>
                     <a class="cg-contacts-button cg-contacts-button--light" href="<?php echo esc_url($whatsapp_url); ?>" target="_blank" rel="noopener noreferrer">Написать в WhatsApp</a>
                 </div>
-                <div class="cg-contacts-hero__status"><span></span> Магазин работает ежедневно с 07:00 до 21:00</div>
+                <div class="cg-contacts-hero__status"><span></span> Магазин работает ежедневно с 07:00 до 20:00</div>
             </div>
 
             <aside class="cg-contacts-hero__card" aria-label="Основные контакты">
@@ -87,7 +87,7 @@ get_header();
                 <span>Основной телефон</span>
                 <a class="cg-contacts-hero__phone" href="tel:<?php echo esc_attr($primary_phone_raw); ?>"><?php echo esc_html($primary_phone_label); ?></a>
                 <p><?php echo esc_html($address); ?></p>
-                <div class="cg-contacts-hero__hours"><b>Ежедневно</b><strong>07:00–21:00</strong></div>
+                <div class="cg-contacts-hero__hours"><b>Ежедневно</b><strong>07:00–20:00</strong></div>
             </aside>
         </div>
     </section>
@@ -97,7 +97,7 @@ get_header();
             <div class="cg-contacts-section__head">
                 <span class="cg-contacts-eyebrow">Как связаться</span>
                 <h2 id="cg-contacts-details-title">Выберите удобный способ</h2>
-                <p>Звонки и сообщения принимаем ежедневно в рабочее время магазина — с 07:00 до 21:00.</p>
+                <p>Звонки и сообщения принимаем ежедневно в рабочее время магазина — с 07:00 до 20:00.</p>
             </div>
 
             <div class="cg-contacts-cards">
@@ -133,7 +133,7 @@ get_header();
                         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
                     </span>
                     <small>Время работы</small>
-                    <h3>07:00–21:00</h3>
+                    <h3>07:00–20:00</h3>
                     <p>Магазин открыт ежедневно без выходных.</p>
                 </article>
             </div>

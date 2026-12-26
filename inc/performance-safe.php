@@ -21,7 +21,16 @@ function cg_performance_preload_lcp_image() {
         }
     }
 
-    if ($url) echo "\n<link rel=\"preload\" as=\"image\" href=\"" . esc_url($url) . "\" fetchpriority=\"high\">\n";
+    if ($url) {
+        $image_host = wp_parse_url($url, PHP_URL_HOST);
+        $site_host = wp_parse_url(home_url(), PHP_URL_HOST);
+        $site_scheme = wp_parse_url(home_url(), PHP_URL_SCHEME);
+        if (($site_scheme === 'https' || is_ssl()) && $image_host && $site_host && strcasecmp($image_host, $site_host) === 0) {
+            $url = set_url_scheme($url, 'https');
+        }
+
+        echo "\n<link rel=\"preload\" as=\"image\" href=\"" . esc_url($url) . "\" fetchpriority=\"high\">\n";
+    }
 }
 add_action('wp_head', 'cg_performance_preload_lcp_image', 2);
 

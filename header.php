@@ -1,6 +1,6 @@
 <?php if (!defined('ABSPATH')) exit;
 
-$cg_topbar_address_url = get_theme_mod('cg_address_url', home_url('/contacts/#cg-contacts-map-title'));
+$cg_topbar_address_url = get_theme_mod('cg_address_url', cg_contacts_page_url() . '#cg-contacts-map-title');
 $cg_topbar_delivery_url = function_exists('cg_delivery_payment_url') ? cg_delivery_payment_url() : home_url('/delivery/');
 ?>
 <!doctype html>

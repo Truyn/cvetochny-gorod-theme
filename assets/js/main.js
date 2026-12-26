@@ -72,8 +72,13 @@ document.addEventListener('DOMContentLoaded',()=>{
   slider.querySelector('.cg-slider__nav')?.remove();
   const prev=slider.querySelector('.cg-slider__arrow--prev');
   const next=slider.querySelector('.cg-slider__arrow--next');
+  const autoplayToggle=slider.querySelector('.cg-slider__autoplay-toggle');
+  const prefersReducedMotion=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
   let index=0;
-  let timer;
+  let timer=null;
+  let autoplayEnabled=slides.length>1&&!prefersReducedMotion.matches;
+  let pointerInside=false;
+  let focusInside=false;
   let touchStartX=0;
   let touchStartY=0;
   let touchCurrentX=0;
@@ -88,9 +93,20 @@ document.addEventListener('DOMContentLoaded',()=>{
     });
   };
 
-  const stop=()=>window.clearInterval(timer);
+  const stop=()=>{
+    if(timer!==null){
+      window.clearInterval(timer);
+      timer=null;
+    }
+  };
+  const updateAutoplayToggle=()=>{
+    if(!autoplayToggle) return;
+    autoplayToggle.setAttribute('aria-pressed',autoplayEnabled?'true':'false');
+    autoplayToggle.textContent=autoplayEnabled?'Пауза':'Продолжить';
+  };
   const start=()=>{
     stop();
+    if(slides.length<2||!autoplayEnabled||pointerInside||focusInside||document.hidden) return;
     timer=window.setInterval(()=>show(index+1),6500);
   };
 
@@ -104,10 +120,51 @@ document.addEventListener('DOMContentLoaded',()=>{
 
   prev?.addEventListener('click',()=>{show(index-1);start();});
   next?.addEventListener('click',()=>{show(index+1);start();});
-  slider.addEventListener('mouseenter',stop);
-  slider.addEventListener('mouseleave',start);
-  slider.addEventListener('focusin',stop);
-  slider.addEventListener('focusout',start);
+  slider.addEventListener('mouseenter',()=>{
+    pointerInside=true;
+    stop();
+  });
+  slider.addEventListener('mouseleave',()=>{
+    pointerInside=false;
+    start();
+  });
+  slider.addEventListener('focusin',()=>{
+    focusInside=true;
+    stop();
+  });
+  slider.addEventListener('focusout',(event)=>{
+    if(!slider.contains(event.relatedTarget)){
+      focusInside=false;
+      start();
+    }
+  });
+
+  autoplayToggle?.addEventListener('click',()=>{
+    autoplayEnabled=!autoplayEnabled;
+    if(autoplayEnabled){
+      pointerInside=false;
+      focusInside=false;
+    }
+    updateAutoplayToggle();
+    autoplayEnabled?start():stop();
+  });
+
+  const handleReducedMotionChange=(event)=>{
+    if(event.matches){
+      autoplayEnabled=false;
+      updateAutoplayToggle();
+    }
+    start();
+  };
+  if(typeof prefersReducedMotion.addEventListener==='function'){
+    prefersReducedMotion.addEventListener('change',handleReducedMotionChange);
+  }else if(typeof prefersReducedMotion.addListener==='function'){
+    prefersReducedMotion.addListener(handleReducedMotionChange);
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden) stop();
+    else start();
+  });
 
   slider.addEventListener('touchstart',(event)=>{
     if(event.touches.length!==1) return;
@@ -149,6 +206,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     start();
   },{passive:true});
 
+  updateAutoplayToggle();
   show(0);
   start();
 });

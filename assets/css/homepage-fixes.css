@@ -18,5 +18,9 @@
 .newsletter-box input[type=email]{flex:1;min-width:0;min-height:52px;padding:0 16px;border:1px solid #ded0cc;border-radius:12px;background:#fff;font:inherit;color:var(--cg-text);box-shadow:0 6px 18px rgba(77,52,52,.04)}
 .newsletter-box input[type=email]:focus{outline:0;border-color:var(--cg-accent);box-shadow:0 0 0 3px rgba(217,141,148,.14)}
 .newsletter-box .button,.newsletter-box button{min-height:52px!important;white-space:nowrap;border-radius:12px!important}
+.cg-slider__autoplay-toggle{position:absolute;right:24px;bottom:24px;z-index:6;min-height:40px;padding:8px 14px;border:1px solid rgba(44,40,39,.12);border-radius:999px;background:rgba(255,255,255,.9);color:var(--cg-text);font-family:inherit;font-size:13px;font-weight:600;line-height:1.2;cursor:pointer;box-shadow:0 10px 24px rgba(52,39,39,.12);backdrop-filter:blur(10px)}
+.cg-slider__autoplay-toggle:focus-visible{outline:3px solid rgba(189,111,120,.55);outline-offset:3px}
+@media(max-width:980px){.cg-slider__autoplay-toggle{right:18px;bottom:18px}}
+@media(max-width:640px){.cg-slider__autoplay-toggle{right:12px;bottom:12px;min-height:38px;padding:7px 12px}}
 @media(max-width:820px){.newsletter-box{grid-template-columns:1fr;gap:24px;padding:36px 30px}.newsletter-box form{max-width:620px}}
 @media(max-width:560px){.newsletter-box{padding:30px 22px;border-radius:20px}.newsletter-box form{display:grid}.newsletter-box input[type=email],.newsletter-box .button,.newsletter-box button{width:100%}}

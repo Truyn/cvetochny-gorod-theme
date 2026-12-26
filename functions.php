@@ -162,9 +162,9 @@ function cg_customize($wp_customize) {
       'cg_hero_title'=>['Заголовок первого экрана','Дарите эмоции вместе с цветами','text'],
       'cg_hero_text'=>['Текст первого экрана','Свежие цветы, стильные букеты и быстрая доставка по Нововоронежу и Воронежской области.','textarea'],
       'cg_hero_button'=>['Текст кнопки','Смотреть каталог','text'],
-      'cg_phone'=>['Телефон','+7 (900) 000-00-00','text'],
+      'cg_phone'=>['Телефон','+7 (930) 411-98-55','text'],
       'cg_address'=>['Адрес','Нововоронеж, Воронежская область','text'],
-      'cg_worktime'=>['Режим работы','Ежедневно с 09:00 до 21:00','text']
+      'cg_worktime'=>['Режим работы','Ежедневно с 07:00 до 20:00','text']
     ];
     foreach($fields as $id=>$f){$wp_customize->add_setting($id,['default'=>$f[1],'sanitize_callback'=>$f[2]==='textarea'?'sanitize_textarea_field':'sanitize_text_field']);$wp_customize->add_control($id,['label'=>$f[0],'section'=>'cg_home','type'=>$f[2]]);}    
     $wp_customize->add_setting('cg_hero_image',['sanitize_callback'=>'esc_url_raw']);
@@ -180,7 +180,7 @@ add_filter('woocommerce_add_to_cart_fragments','cg_cart_count_fragment');
 
 function cg_catalog_url(){ return class_exists('WooCommerce') ? wc_get_page_permalink('shop') : home_url('/'); }
 
-function cg_fallback_menu(){ echo '<ul><li><a href="'.esc_url(home_url('/')).'">Главная</a></li><li><a href="'.esc_url(cg_catalog_url()).'">Каталог</a></li><li><a href="'.esc_url(home_url('/about/')).'">О нас</a></li><li><a href="'.esc_url(home_url('/contacts/')).'">Контакты</a></li></ul>'; }
+function cg_fallback_menu(){ echo '<ul><li><a href="'.esc_url(home_url('/')).'">Главная</a></li><li><a href="'.esc_url(cg_catalog_url()).'">Каталог</a></li><li><a href="'.esc_url(home_url('/about/')).'">О нас</a></li><li><a href="'.esc_url(cg_contacts_page_url()).'">Контакты</a></li></ul>'; }
 
 add_filter('loop_shop_columns', fn()=>4);
 add_filter('loop_shop_per_page', fn($n)=>12, 20);

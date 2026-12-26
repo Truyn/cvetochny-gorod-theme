@@ -180,8 +180,8 @@ function cg_seo_three_structured_data() {
     if (is_front_page() || is_page('contacts') || is_page_template('page-templates/contacts.php')) {
         $phone = trim((string) get_theme_mod('cg_phone', '+7 (930) 411-98-55'));
         $address = trim((string) get_theme_mod('cg_address', 'Нововоронеж, ул. Победы, 1Б'));
-        $worktime = trim((string) get_theme_mod('cg_worktime', 'Ежедневно с 07:00 до 21:00'));
-        $opens = '07:00'; $closes = '21:00';
+        $worktime = trim((string) get_theme_mod('cg_worktime', 'Ежедневно с 07:00 до 20:00'));
+        $opens = '07:00'; $closes = '20:00';
         if (preg_match('/(\d{1,2}:\d{2}).*?(\d{1,2}:\d{2})/u', $worktime, $matches)) { $opens = $matches[1]; $closes = $matches[2]; }
         $logo_id = (int) get_theme_mod('custom_logo');
         $logo = $logo_id ? wp_get_attachment_image_url($logo_id, 'full') : '';
