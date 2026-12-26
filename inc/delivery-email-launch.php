@@ -31,7 +31,7 @@ add_filter('woocommerce_email_styles', 'cg_delivery_launch_email_styles', 30, 2)
 /** Useful branded footer instead of a generic WooCommerce credit line. */
 function cg_delivery_launch_email_footer($text, $email = null) {
     $phone = trim((string) get_theme_mod('cg_phone', '+7 (930) 411-98-55'));
-    $hours = trim((string) get_theme_mod('cg_worktime', 'Ежедневно с 07:00 до 21:00'));
+    $hours = trim((string) get_theme_mod('cg_worktime', 'Ежедневно с 07:00 до 20:00'));
     $parts = ['Цветочный город · магазин цветов в Нововоронеже'];
     if ($phone !== '') $parts[] = 'Телефон: ' . $phone;
     if ($hours !== '') $parts[] = $hours;

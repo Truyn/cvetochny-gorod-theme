@@ -4,10 +4,10 @@ $cg_footer_delivery_default = function_exists('cg_delivery_payment_url')
     ? cg_delivery_payment_url()
     : home_url('/delivery/');
 $cg_footer_delivery_url = $cg_footer_delivery_default;
-$cg_footer_contacts_url = get_theme_mod('cg_contacts_url', home_url('/contacts/')) ?: home_url('/contacts/');
+$cg_footer_contacts_url = get_theme_mod('cg_contacts_url', cg_contacts_page_url()) ?: cg_contacts_page_url();
 $cg_footer_phone = get_theme_mod('cg_phone', '+7 (930) 411-98-55');
 $cg_footer_address = get_theme_mod('cg_address', 'Нововоронеж, ул. Победы, 1Б');
-$cg_footer_worktime = get_theme_mod('cg_worktime', 'Ежедневно с 07:00 до 21:00');
+$cg_footer_worktime = get_theme_mod('cg_worktime', 'Ежедневно с 07:00 до 20:00');
 $cg_footer_privacy_url = function_exists('cg_legal_page_url') ? cg_legal_page_url('privacy') : '';
 $cg_footer_offer_url = function_exists('cg_legal_page_url') ? cg_legal_page_url('offer') : '';
 $cg_footer_returns_url = function_exists('cg_legal_page_url') ? cg_legal_page_url('returns') : '';

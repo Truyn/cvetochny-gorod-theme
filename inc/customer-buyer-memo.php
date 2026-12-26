@@ -22,7 +22,7 @@ function cg_buyer_memo_contacts() {
 
     return [
         'phone' => $phone,
-        'hours' => get_theme_mod('cg_worktime', 'Ежедневно с 07:00 до 21:00'),
+        'hours' => get_theme_mod('cg_worktime', 'Ежедневно с 07:00 до 20:00'),
     ];
 }
 

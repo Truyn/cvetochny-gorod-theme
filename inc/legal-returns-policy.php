@@ -43,7 +43,7 @@ function cg_legal_flower_returns_document($output, $tag, $attr, $m) {
 
     $html .= '<section><h2>5. Если проблема заметна при получении</h2>';
     $html .= '<p>Свяжитесь с магазином как можно быстрее. Укажите номер заказа, дату и время получения, опишите проблему и по возможности приложите фотографии букета целиком и проблемного места.</p>';
-    $html .= '<p>Телефон: ' . esc_html($s['phone'] ?: get_theme_mod('cg_phone', '+7 (930) 411-98-55')) . '. Режим работы: ' . esc_html(get_theme_mod('cg_worktime', 'Ежедневно с 07:00 до 21:00')) . '.</p></section>';
+    $html .= '<p>Телефон: ' . esc_html($s['phone'] ?: get_theme_mod('cg_phone', '+7 (930) 411-98-55')) . '. Режим работы: ' . esc_html(get_theme_mod('cg_worktime', 'Ежедневно с 07:00 до 20:00')) . '.</p></section>';
 
     $html .= '</article>';
     return $html;

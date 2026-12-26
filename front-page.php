@@ -20,6 +20,9 @@ if (cg_elementor_is_built(get_the_ID())) {
 }
 
 $slides = function_exists('cg_get_home_slides') ? cg_get_home_slides() : [];
+$home_phone = trim((string) get_theme_mod('cg_phone', '+7 (930) 411-98-55'));
+$home_phone_link = preg_replace('/[^0-9+]/', '', $home_phone);
+$home_phone_is_valid = preg_match('/^\+?[0-9]{7,15}$/', $home_phone_link) === 1;
 ?>
 <main id="primary" class="site-main cg-home">
     <?php if (!empty($slides)) : ?>
@@ -51,7 +54,11 @@ $slides = function_exists('cg_get_home_slides') ? cg_get_home_slides() : [];
                                 <?php if (!empty($slide['button']) && !empty($slide['url'])) : ?>
                                     <a class="button cg-slider__primary" href="<?php echo esc_url($slide['url']); ?>"><?php echo esc_html($slide['button']); ?></a>
                                 <?php endif; ?>
-                                <a class="button button--ghost cg-slider__secondary" href="<?php echo esc_url(cg_catalog_url()); ?>">Заказать букет</a>
+                                <?php if ($home_phone_is_valid) : ?>
+                                    <a class="button button--ghost cg-slider__secondary" href="tel:<?php echo esc_attr($home_phone_link); ?>">Позвонить флористу</a>
+                                <?php else : ?>
+                                    <a class="button button--ghost cg-slider__secondary" href="<?php echo esc_url(cg_catalog_url()); ?>">Заказать букет</a>
+                                <?php endif; ?>
                             </div>
                         </div>
 
@@ -62,6 +69,7 @@ $slides = function_exists('cg_get_home_slides') ? cg_get_home_slides() : [];
 
             <?php if (count($slides) > 1) : ?>
                 <button class="cg-slider__arrow cg-slider__arrow--next" type="button" aria-label="Следующий слайд">›</button>
+                <button class="cg-slider__autoplay-toggle" type="button" aria-label="Автоматическая смена слайдов" aria-pressed="false">Продолжить</button>
             <?php endif; ?>
         </section>
     <?php endif; ?>
@@ -155,7 +163,7 @@ $slides = function_exists('cg_get_home_slides') ? cg_get_home_slides() : [];
 
                 <?php
                 if (shortcode_exists('products')) {
-                    echo do_shortcode('[products limit="' . $count . '" columns="4" orderby="' . esc_attr($orderby) . '"]');
+                    echo do_shortcode('[products limit="' . $count . '" columns="4" category="bouquets" orderby="' . esc_attr($orderby) . '"]');
                 } else {
                     echo '<p>Установите и активируйте WooCommerce.</p>';
                 }

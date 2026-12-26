@@ -17,7 +17,7 @@ wp_enqueue_style(
 
 $catalog_url = function_exists('cg_catalog_url') ? cg_catalog_url() : home_url('/shop/');
 $delivery_url = function_exists('cg_delivery_payment_url') ? cg_delivery_payment_url() : home_url('/delivery/');
-$contacts_url = get_theme_mod('cg_contacts_url', home_url('/contacts/')) ?: home_url('/contacts/');
+$contacts_url = get_theme_mod('cg_contacts_url', cg_contacts_page_url()) ?: cg_contacts_page_url();
 $phone_raw = '+79304119855';
 $yandex_maps_url = 'https://yandex.com/maps/org/florals_city/102742626474/';
 $google_maps_url = 'https://share.google/9kwCRZqMhlHw6F1dh';
@@ -77,7 +77,7 @@ $schema = [
             'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday',
         ],
         'opens' => '07:00',
-        'closes' => '21:00',
+        'closes' => '20:00',
     ]],
 ];
 
@@ -131,7 +131,7 @@ get_header();
             <div class="cg-about-stat"><strong>10+</strong><span>лет семейной истории с цветами</span></div>
             <div class="cg-about-stat"><strong>15+</strong><span>лет опыта у наших флористов</span></div>
             <div class="cg-about-stat"><strong>5000+</strong><span>выполненных заказов</span></div>
-            <div class="cg-about-stat"><strong>7:00–21:00</strong><span>ежедневно принимаем заказы</span></div>
+            <div class="cg-about-stat"><strong>7:00–20:00</strong><span>ежедневно принимаем заказы</span></div>
         </div>
     </section>
 
